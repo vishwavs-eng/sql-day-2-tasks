@@ -1,0 +1,58 @@
+-- SQL Day 2 - Task 3: Table Constraints
+
+-- Step 0: customers table illana first create pannu
+-- (Day 1 la irundha skip pannidu)
+CREATE TABLE IF NOT EXISTS customers (
+    id SERIAL PRIMARY KEY,
+    name TEXT,
+    email TEXT
+);
+
+INSERT INTO customers (name, email) VALUES
+('Vishwa', 'vishwa@gmail.com'),
+('Meena', 'meena@gmail.com')
+ON CONFLICT DO NOTHING;
+
+-- Step 1: Create orders_v2 with all constraints
+CREATE TABLE orders_v2 (
+    id SERIAL PRIMARY KEY,
+    order_number TEXT UNIQUE,
+    customer_email TEXT NOT NULL,
+    amount NUMERIC CHECK (amount > 0),
+    customer_id INT REFERENCES customers(id)
+);
+
+-- Step 2: Try to break each constraint (Idhu ellam ERROR varanum - adhu thaan correct!)
+
+-- 1. NOT NULL break panna try - email NULL
+INSERT INTO orders_v2 (order_number, customer_email, amount, customer_id)
+VALUES ('ORD-001', NULL, 500, 1);
+-- Error: null value in column "customer_email" violates not-null constraint
+
+-- 2. CHECK break panna try - negative amount
+INSERT INTO orders_v2 (order_number, customer_email, amount, customer_id)
+VALUES ('ORD-002', 'test@gmail.com', -100, 1);
+-- Error: new row for relation "orders_v2" violates check constraint "orders_v2_amount_check"
+
+-- 3. FOREIGN KEY break panna try - illadha customer_id = 999
+INSERT INTO orders_v2 (order_number, customer_email, amount, customer_id)
+VALUES ('ORD-003', 'test@gmail.com', 500, 999);
+-- Error: insert or update on table "orders_v2" violates foreign key constraint
+
+-- 4. UNIQUE break panna try - duplicate order_number
+-- First oru correct row podu
+INSERT INTO orders_v2 (order_number, customer_email, amount, customer_id)
+VALUES ('ORD-100', 'vishwa@gmail.com', 500, 1);
+
+-- Ippo adhey number ah thirumba podu - error varanum
+INSERT INTO orders_v2 (order_number, customer_email, amount, customer_id)
+VALUES ('ORD-100', 'meena@gmail.com', 800, 2);
+-- Error: duplicate key value violates unique constraint "orders_v2_order_number_key"
+
+-- Step 3: Fix panni 3 valid rows insert pannu
+INSERT INTO orders_v2 (order_number, customer_email, amount, customer_id) VALUES
+('ORD-101', 'vishwa@gmail.com', 1200, 1),
+('ORD-102', 'meena@gmail.com', 2500, 2),
+('ORD-103', 'vishwa@gmail.com', 999, 1);
+
+SELECT * FROM orders_v2;
