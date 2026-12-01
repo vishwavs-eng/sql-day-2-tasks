@@ -1,0 +1,41 @@
+-- SQL Day 2 - Task 1: Window Functions
+
+-- 1. Rank employees within each department by salary
+SELECT
+    id,
+    name,
+    department,
+    salary,
+    ROW_NUMBER() OVER (PARTITION BY department ORDER BY salary DESC) AS rank_in_dept
+FROM employees;
+
+-- 2. Previous and Next employee salary using LAG / LEAD
+SELECT
+    id,
+    name,
+    salary,
+    LAG(salary) OVER (ORDER BY id) AS prev_salary,
+    LEAD(salary) OVER (ORDER BY id) AS next_salary
+FROM employees;
+
+-- 3. Running total of salary ordered by id
+SELECT
+    id,
+    name,
+    salary,
+    SUM(salary) OVER (ORDER BY id) AS running_total
+FROM employees;
+
+-- 4. Top earner of each department using CTE + ROW_NUMBER
+WITH ranked AS (
+    SELECT
+        id,
+        name,
+        department,
+        salary,
+        ROW_NUMBER() OVER (PARTITION BY department ORDER BY salary DESC) AS rn
+    FROM employees
+)
+SELECT id, name, department, salary
+FROM ranked
+WHERE rn = 1;
