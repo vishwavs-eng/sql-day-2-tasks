@@ -1,0 +1,48 @@
+-- SQL Day 2 - Task 2: JSONB Queries
+
+-- 1. Create table
+CREATE TABLE products (
+    id SERIAL PRIMARY KEY,
+    name TEXT,
+    details JSONB
+);
+
+-- 2. Insert 5 products
+INSERT INTO products (name, details) VALUES
+('Laptop 1', '{"brand": "Dell", "ram": 16, "tags": ["laptop", "office"]}'),
+('Laptop 2', '{"brand": "HP", "ram": 8, "tags": ["laptop", "student"]}'),
+('Laptop 3', '{"brand": "Dell", "ram": 32, "tags": ["laptop", "gaming", "office"]}'),
+('Mobile 1', '{"brand": "Samsung", "ram": 12, "tags": ["mobile", "gaming"]}'),
+('Tablet 1', '{"brand": "Apple", "ram": 8, "tags": ["tablet", "office"]}');
+
+-- 3. Select brand of every product using ->>
+SELECT
+    id,
+    name,
+    details ->> 'brand' AS brand
+FROM products;
+
+-- 4. Find all products where brand is Dell using @>
+SELECT *
+FROM products
+WHERE details @> '{"brand": "Dell"}';
+
+-- 5. Expand tags and count how many products have each tag
+SELECT
+    tag,
+    COUNT(*) AS product_count
+FROM products,
+     jsonb_array_elements_text(details -> 'tags') AS tag
+GROUP BY tag;
+
+-- 6. Update one product's ram value using jsonb_set
+-- Laptop 2 oda ram 8 la irundhu 16 ah maathurom
+UPDATE products
+SET details = jsonb_set(details, '{ram}', '16')
+WHERE id = 2;
+
+-- Check panna
+SELECT * FROM products WHERE id = 2;
+
+-- BONUS: GIN Index
+CREATE INDEX idx_products_details ON products USING GIN (details);
